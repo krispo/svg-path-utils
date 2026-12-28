@@ -200,6 +200,13 @@ test('svg-path-utils tests', function(t){
     t.end();
   });
 
+  t.test('.inversePath resolves smooth quadratic controls', function(t){
+    var d = 'M0,300 L100,280 Q150,200 100,200 T150,150 T200,200 L400,300';
+    t.equal(utils.inversePath(d), 'M400,300 L200,200 Q250,100 150,150 Q50,200 100,200 Q150,200 100,280 L0,300');
+    t.equal(utils.inversePath('M0,0 Q1,2 3,4 L5,6 T7,8'), 'M7,8 Q5,6 5,6 L3,4 Q1,2 0,0');
+    t.end();
+  });
+
   t.test('.join ', function(t){
     t.equal(utils.join('foo','bar','buz'), 'foo bar buz');
     t.equal(utils.join(utils.M(10,20), utils.L(200, 100), utils.C(300,100,300,0,0,0), utils.Z()), 'M10,20 L200,100 C300,100 300,0 0,0 Z')

@@ -80,8 +80,38 @@ var SVGPathUtils = function(){
     return str.join(' ');
   }
 
+  // T reflects the previous quadratic control. Resolve it in drawing order,
+  // before reversing the path changes which segment comes first.
+  function expandSmoothQuadratics(path){
+    var points = [];
+    var offset = 0;
+    var control;
+    path.operators.forEach(function(key, index){
+      if (typeof utils[key] !== 'function') return;
+      var count = Math.ceil(utils[key].length / 2);
+      if (key === 'T') {
+        var start = points[points.length - 1];
+        control = control ? {
+          x: 2 * start.x - control.x,
+          y: 2 * start.y - control.y
+        } : start;
+        points.push(control);
+        path.operators[index] = 'Q';
+      } else {
+        control = key === 'Q' ? path.points[offset] : null;
+      }
+      for (var i = 0; i < count; i++) {
+        points.push(path.points[offset++]);
+      }
+    });
+    path.points = points;
+  }
+
   utils.inversePath = function(d){
     var _ = utils.parse(d);
+    if (_.operators.indexOf('T') !== -1) {
+      expandSmoothQuadratics(_);
+    }
     var ro = _.operators.reverse();
     var rp = _.points.reverse();
 
